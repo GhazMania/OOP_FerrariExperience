@@ -1,14 +1,22 @@
 package com.name.frontend.race;
 
+import com.badlogic.gdx.Gdx;
+import com.badlogic.gdx.Input;
 import com.badlogic.gdx.ScreenAdapter;
 import com.name.frontend.Main;
+import com.name.frontend.object.Player;
 
 public class MainGame extends ScreenAdapter {
+
     private final Main game;
-    private int totalRaces=5;
+    private float screenWidth = Gdx.graphics.getWidth();
+    private float screenHeight = Gdx.graphics.getHeight();
+    private int totalRaces = 5;
 
     private int racesCompleted;
     private GrandPrix currentRace;
+    //TODO:Replace this to a factory
+    private Player player = new Player(screenWidth/2,screenHeight/2,40,64,10,null); //Batch soon replaced
 
     public MainGame(Main game) {
         this.game = game;
@@ -21,24 +29,41 @@ public class MainGame extends ScreenAdapter {
 
     @Override
     public void render(float delta) {
-        if (currentRace.isFinished()) {
-            currentRace.dispose();
-            racesCompleted++;
-            startNextRace();
+        if (currentRace == null) {
             return;
         }
 
-        currentRace.update(delta);
+        if (!currentRace.isFinished()) {
+            currentRace.update(delta);
+        }
         currentRace.render(delta);
+
+        if (currentRace.isFinished()) {
+            if (!Gdx.input.isKeyJustPressed(Input.Keys.SPACE)) {
+                return;
+            }
+
+            currentRace.dispose();
+            currentRace = null;
+            racesCompleted++;
+            startNextRace();
+        }
     }
 
     private void startNextRace() {
         if (racesCompleted >= totalRaces) {
-            // Show championship results or return to the menu.
-            currentRace = null;
+            game.setScreen(new com.name.frontend.gui.StartMenu(game));
             return;
         }
 
-        currentRace = new GrandPrix(racesCompleted + 1);
+        currentRace = new GrandPrix(racesCompleted + 1, player);
+        currentRace.show();
+    }
+
+    @Override
+    public void dispose() {
+        if (currentRace != null) {
+            currentRace.dispose();
+        }
     }
 }

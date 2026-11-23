@@ -26,6 +26,37 @@ public class Car {
         return new Rectangle(x,y,width,height);
     }
 
+    public float getX() {
+        return x;
+    }
+
+    public float getY() {
+        return y;
+    }
+
+    public float getWidth() {
+        return width;
+    }
+
+    public float getHeight() {
+        return height;
+    }
+
+    public float getSpeed() {
+        return speed;
+    }
+
+    public void setSpeed(float speed) {
+        this.speed = speed;
+    }
+
+    //Car Basic Movement
+    public void moveBy(float deltaX, float deltaY) {
+        x += deltaX;
+        y += deltaY;
+    }
+
+    //Renderer
     public void render(SpriteBatch batch) {
         if (batch != null && active) {
             if (sprite != null) {
