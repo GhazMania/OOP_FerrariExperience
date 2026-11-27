@@ -12,6 +12,7 @@ public class MainGame extends ScreenAdapter {
     private float screenWidth = Gdx.graphics.getWidth();
     private float screenHeight = Gdx.graphics.getHeight();
     private int totalRaces = 5;
+    private float speedUpgradeStep = 10f;
 
     private int racesCompleted;
     private GrandPrix currentRace;
@@ -40,6 +41,9 @@ public class MainGame extends ScreenAdapter {
 
         if (currentRace.isFinished()) {
             if (!Gdx.input.isKeyJustPressed(Input.Keys.SPACE)) {
+                if (Gdx.input.isKeyJustPressed(Input.Keys.U)) {
+                    upgradePlayerSpeed();
+                }
                 return;
             }
 
@@ -58,6 +62,27 @@ public class MainGame extends ScreenAdapter {
 
         currentRace = new GrandPrix(racesCompleted + 1, player);
         currentRace.show();
+    }
+
+    private void upgradePlayerSpeed() {
+        if (player == null) {
+            return; // Prevents NullPointerException if player wasn't passed in yet
+        }
+        // Option A: If Player has getSpeed() / setSpeed()
+        if(player.getCurrency()>=8&&player.getSpeed()<100f) {
+            player.spendCurrency(8);
+            player.setSpeed(player.getSpeed() + speedUpgradeStep);
+            // Option B: If Player has its own helper method, call that instead:
+            // player.increaseSpeed(speedUpgradeStep);
+            System.out.println("Upgrade successful!: " + player.getSpeed());
+        } else{
+            if(player.getCurrency()<8) {
+                System.out.println("Insufficient Points");
+            }
+            if(player.getSpeed()>=100f){
+                System.out.println("Maximum Speed Reached");
+            }
+        }
     }
 
     @Override

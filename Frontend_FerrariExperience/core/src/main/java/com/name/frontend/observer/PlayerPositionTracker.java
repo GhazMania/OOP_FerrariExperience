@@ -22,7 +22,6 @@ public class PlayerPositionTracker implements PositionSubject {
     }
 
     public PlayerPositionTracker(int gridSize) {
-        if (gridSize < 1) throw new IllegalArgumentException("gridSize must be >= 1");
         this.gridSize = gridSize;
         this.position = gridSize;
     }

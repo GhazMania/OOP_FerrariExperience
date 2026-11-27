@@ -12,13 +12,14 @@ import com.badlogic.gdx.utils.ScreenUtils;
 import com.name.frontend.object.Car;
 import com.name.frontend.object.Entity;
 import com.name.frontend.object.Player;
+import com.name.frontend.observer.PlayerPositionTracker;
 
 import java.util.ArrayList;
 import java.util.List;
 
 public class GrandPrix extends ScreenAdapter {
 
-    private int raceNumber;
+    //Render Stuff
     private float screenWidth;
     private float screenHeight;
     private float roadX;
@@ -26,12 +27,21 @@ public class GrandPrix extends ScreenAdapter {
     private ShapeRenderer shapes;
     private SpriteBatch textBatch;
     private BitmapFont font;
-    private List<Entity> entities = new ArrayList<Entity>();
     private float roadMarkOffset;
+
+    //Logics and races
+    private int raceNumber;
+    private List<Entity> entities = new ArrayList<Entity>();
     private boolean finished;
+    private boolean resultCalculated;
     private Player player;
     private float elapsedTime;
     private float RACE_DURATION = 5f;
+    private PlayerPositionTracker playerPositionTracker = new PlayerPositionTracker();
+
+    //Speed Logics
+    private float turnPhase=0;
+    private float holdTimer=0;
 
     public GrandPrix(int raceNumber, Player player) {
         this.raceNumber = raceNumber;
@@ -60,12 +70,25 @@ public class GrandPrix extends ScreenAdapter {
         //The Controller
         float moveX = 0f;
         float moveY = 0f;
-        if (Gdx.input.isKeyPressed(Input.Keys.LEFT) || Gdx.input.isKeyPressed(Input.Keys.A)) {
-            moveX -= 5f;
+        //Turning
+        if(Gdx.input.isKeyPressed(Input.Keys.A) ^ Gdx.input.isKeyPressed(Input.Keys.D)) {
+            if (Gdx.input.isKeyPressed(Input.Keys.LEFT) || Gdx.input.isKeyPressed(Input.Keys.A) && !Gdx.input.isKeyPressed(Input.Keys.D)) {
+                holdTimer += 1;
+                turnPhase += Math.pow(1.0001f, holdTimer);
+                moveX -= 1f;
+            }
+
+            if (Gdx.input.isKeyPressed(Input.Keys.RIGHT) || Gdx.input.isKeyPressed(Input.Keys.D) && !Gdx.input.isKeyPressed(Input.Keys.A)) {
+                holdTimer += 1;
+                turnPhase += Math.pow(1.0001f, holdTimer);
+                moveX += 1f;
+            }
+        } else {
+            holdTimer=0;
+            turnPhase=0f;
         }
-        if (Gdx.input.isKeyPressed(Input.Keys.RIGHT) || Gdx.input.isKeyPressed(Input.Keys.D)) {
-            moveX += 5f;
-        }
+
+        //Redundant
         if (Gdx.input.isKeyPressed(Input.Keys.UP) || Gdx.input.isKeyPressed(Input.Keys.W)) {
             moveY += 5f;
         }
@@ -80,7 +103,7 @@ public class GrandPrix extends ScreenAdapter {
             moveY *= 0.7071f;
         }
 
-        player.moveBy(moveX * player.getSpeed() * delta, moveY * player.getSpeed() * delta);
+        player.moveBy(moveX * player.getSpeed() * delta * turnPhase, moveY *  delta);
 
         float minX = roadX + 8f;
         float maxX = roadX + roadWidth - player.getWidth() - 8f;
@@ -127,7 +150,8 @@ public class GrandPrix extends ScreenAdapter {
         // Grand Prix finished screen
         //===========
         if (finished) {
-            String message = "Grand Prix " + raceNumber + " complete!\nPress SPACE to continue";
+            resultCalculator(playerPositionTracker.getPosition()); //Checking Result
+            String message = "Grand Prix " + raceNumber + " complete!\nPress SPACE to continue\nCoins: "+player.getCurrency();
             GlyphLayout layout = new GlyphLayout(font, message);
             textBatch.begin();
             font.setColor(Color.WHITE);
@@ -152,6 +176,44 @@ public class GrandPrix extends ScreenAdapter {
 
     public boolean isFinished() {
         return finished;
+    }
+
+    public void resultCalculator(int position){
+        if (resultCalculated) {
+            return;
+        }
+        resultCalculated = true;
+
+        if(position==1){
+            player.addScore(25);
+        }
+        if(position==2){
+            player.addScore(18);
+        }
+        if(position==3){
+            player.addScore(15);
+        }
+        if(position==4){
+            player.addScore(12);
+        }
+        if(position==5){
+            player.addScore(10);
+        }
+        if(position==6){
+            player.addScore(8);
+        }
+        if(position==7){
+            player.addScore(6);
+        }
+        if(position==8){
+            player.addScore(4);
+        }
+        if(position==9){
+            player.addScore(2);
+        }
+        if(position==10){
+            player.addScore(1);
+        }
     }
 
     @Override

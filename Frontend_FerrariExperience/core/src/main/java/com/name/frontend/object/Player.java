@@ -4,7 +4,7 @@ import com.badlogic.gdx.graphics.g2d.SpriteBatch;
 
 public class Player extends Car {
     private int score;
-    private int currency;
+    private int currency=100;
     private float upgrade;
 
     public Player(float x, float y, float width, float height, float speed, SpriteBatch batch){
@@ -25,7 +25,22 @@ public class Player extends Car {
     }
 
     public void addScore(int score) {
+        this.currency += score;
         this.score += score;
+    }
+
+    public int getCurrency() {
+        return currency;
+    }
+
+    public void spendCurrency(int amount) {
+        if(this.currency-amount>0) {
+            this.currency -= amount;
+        }
+    }
+
+    public void addCurrency(int amount){
+        this.currency -= amount;
     }
 
 }
