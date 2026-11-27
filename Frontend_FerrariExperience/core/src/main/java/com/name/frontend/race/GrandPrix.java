@@ -12,7 +12,9 @@ import com.badlogic.gdx.utils.ScreenUtils;
 import com.name.frontend.object.Car;
 import com.name.frontend.object.Entity;
 import com.name.frontend.object.Player;
-import com.name.frontend.observer.PlayerPositionTracker;
+import com.name.frontend.observer.PassDetector;
+import com.name.frontend.observer.PositionDisplay;
+import com.name.frontend.systems.PlayerPositionTracker;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -38,6 +40,8 @@ public class GrandPrix extends ScreenAdapter {
     private float elapsedTime;
     private float RACE_DURATION = 5f;
     private PlayerPositionTracker playerPositionTracker = new PlayerPositionTracker();
+    private PositionDisplay positionDisplay = new PositionDisplay(playerPositionTracker);
+    private PassDetector passDetector = new PassDetector(playerPositionTracker);
 
     //Speed Logics
     private float turnPhase=0;
@@ -70,7 +74,9 @@ public class GrandPrix extends ScreenAdapter {
         //The Controller
         float moveX = 0f;
         float moveY = 0f;
-        //Turning
+        //
+        // Turning
+        //
         if(Gdx.input.isKeyPressed(Input.Keys.A) ^ Gdx.input.isKeyPressed(Input.Keys.D)) {
             if (Gdx.input.isKeyPressed(Input.Keys.LEFT) || Gdx.input.isKeyPressed(Input.Keys.A) && !Gdx.input.isKeyPressed(Input.Keys.D)) {
                 holdTimer += 1;
@@ -89,12 +95,12 @@ public class GrandPrix extends ScreenAdapter {
         }
 
         //Redundant
-        if (Gdx.input.isKeyPressed(Input.Keys.UP) || Gdx.input.isKeyPressed(Input.Keys.W)) {
-            moveY += 5f;
-        }
-        if (Gdx.input.isKeyPressed(Input.Keys.DOWN) || Gdx.input.isKeyPressed(Input.Keys.S)) {
-            moveY -= 5f;
-        }
+        //if (Gdx.input.isKeyPressed(Input.Keys.UP) || Gdx.input.isKeyPressed(Input.Keys.W)) {
+            //moveY += 5f;
+        //}
+        //if (Gdx.input.isKeyPressed(Input.Keys.DOWN) || Gdx.input.isKeyPressed(Input.Keys.S)) {
+            //moveY -= 5f;
+        //}
 
 
         //Clamping
@@ -103,7 +109,8 @@ public class GrandPrix extends ScreenAdapter {
             moveY *= 0.7071f;
         }
 
-        player.moveBy(moveX * player.getSpeed() * delta * turnPhase, moveY *  delta);
+        //Player Movement Update
+        player.moveBy(moveX * delta * turnPhase, moveY *  delta);
 
         float minX = roadX + 8f;
         float maxX = roadX + roadWidth - player.getWidth() - 8f;
@@ -113,11 +120,11 @@ public class GrandPrix extends ScreenAdapter {
             Math.max(0f, Math.min(player.getY(), finishY)) - player.getY()
         );
 
+        //Entity Movement Update
         for (Entity opponent : entities) {
-            opponent.moveBy(0f, -opponent.getSpeed() * delta);
-            if (opponent.getY() + opponent.getHeight() < 0f) {
-                opponent.moveBy(0f, screenHeight + opponent.getHeight());
-            }
+            float dy = (opponent.getSpeed() - player.getSpeed()) * delta;
+            opponent.moveBy(0f, dy);
+            passDetector.check(opponent, player.getY(), opponent.getY());
         }
 
         roadMarkOffset = (roadMarkOffset + 220f * delta) % 80f;
@@ -145,6 +152,10 @@ public class GrandPrix extends ScreenAdapter {
         }
         drawCar(player, Color.RED);
         shapes.end();
+
+        textBatch.begin();
+        positionDisplay.draw(textBatch, roadX + 20f, screenHeight - 20f);
+        textBatch.end();
 
         //===========
         // Grand Prix finished screen
@@ -221,5 +232,6 @@ public class GrandPrix extends ScreenAdapter {
         shapes.dispose();
         textBatch.dispose();
         font.dispose();
+        positionDisplay.dispose();
     }
 }

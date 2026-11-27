@@ -1,4 +1,7 @@
-package com.name.frontend.observer;
+package com.name.frontend.systems;
+
+import com.name.frontend.observer.PositionObserver;
+import com.name.frontend.observer.PositionSubject;
 
 import java.util.List;
 import java.util.concurrent.CopyOnWriteArrayList;

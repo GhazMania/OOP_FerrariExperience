@@ -1,5 +1,7 @@
 package com.name.frontend.observer;
 
+import com.name.frontend.systems.PlayerPositionTracker;
+
 import java.util.Collections;
 import java.util.IdentityHashMap;
 import java.util.Set;

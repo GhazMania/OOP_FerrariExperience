@@ -4,6 +4,7 @@ import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.Input;
 import com.badlogic.gdx.ScreenAdapter;
 import com.name.frontend.Main;
+import com.name.frontend.gui.LeaderboardShow;
 import com.name.frontend.object.Player;
 
 public class MainGame extends ScreenAdapter {
@@ -56,7 +57,7 @@ public class MainGame extends ScreenAdapter {
 
     private void startNextRace() {
         if (racesCompleted >= totalRaces) {
-            game.setScreen(new com.name.frontend.gui.StartMenu(game));
+            game.setScreen(new LeaderboardShow(game,player));
             return;
         }
 

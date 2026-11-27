@@ -3,6 +3,7 @@ package com.name.frontend.observer;
 import com.badlogic.gdx.graphics.g2d.BitmapFont;
 import com.badlogic.gdx.graphics.g2d.SpriteBatch;
 import com.badlogic.gdx.utils.Disposable;
+import com.name.frontend.systems.PlayerPositionTracker;
 
 /** Concrete observer: a HUD label like "POS 4/10" that updates whenever the position changes. */
 public class PositionDisplay implements PositionObserver, Disposable {

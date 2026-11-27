@@ -6,6 +6,7 @@ public class Player extends Car {
     private int score;
     private int currency=100;
     private float upgrade;
+    private String name = "Charles Leclerc";
 
     public Player(float x, float y, float width, float height, float speed, SpriteBatch batch){
         super(x,y,width,height,speed, batch);
@@ -40,7 +41,11 @@ public class Player extends Car {
     }
 
     public void addCurrency(int amount){
-        this.currency -= amount;
+        this.currency += amount;
+    }
+
+    public String getName() {
+        return name;
     }
 
 }

@@ -7,6 +7,7 @@ public class Entity extends Car {
     private SpriteBatch batch;
     private float speed;
     private int score;
+    private String name;
 
     public Entity(float x, float y, float width, float height, float speed, SpriteBatch batch){
         super(x,y,width,height,speed, batch);
@@ -23,6 +24,14 @@ public class Entity extends Car {
 
     public void addScore(int score) {
         this.score += score;
+    }
+
+    public void setName(String name) {
+        this.name = name;
+    }
+
+    public String getName() {
+        return name;
     }
 
 }
