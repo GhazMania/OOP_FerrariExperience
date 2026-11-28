@@ -9,6 +9,8 @@ import com.badlogic.gdx.graphics.g2d.GlyphLayout;
 import com.badlogic.gdx.graphics.g2d.SpriteBatch;
 import com.badlogic.gdx.graphics.glutils.ShapeRenderer;
 import com.badlogic.gdx.utils.ScreenUtils;
+import com.name.frontend.factory.CarFactory;
+import com.name.frontend.factory.EntitySpawner;
 import com.name.frontend.object.Car;
 import com.name.frontend.object.Entity;
 import com.name.frontend.object.Player;
@@ -42,6 +44,7 @@ public class GrandPrix extends ScreenAdapter {
     private PlayerPositionTracker playerPositionTracker = new PlayerPositionTracker();
     private PositionDisplay positionDisplay = new PositionDisplay(playerPositionTracker);
     private PassDetector passDetector = new PassDetector(playerPositionTracker);
+    private EntitySpawner entitySpawner;
 
     //Speed Logics
     private float turnPhase=0;
@@ -61,7 +64,9 @@ public class GrandPrix extends ScreenAdapter {
 
         //Reset to middle
         player.moveBy(screenWidth / 2f - player.getWidth() / 2f - player.getX(), screenHeight * 0.12f - player.getY());
-        //TODO:Factory Implementation Declaring Player and Entity position and adding it to the entities list
+        //Factory: opponents are spawned at random positions with a random interval (see update())
+        CarFactory carFactory = new CarFactory(roadX, roadWidth, screenHeight);
+        entitySpawner = new EntitySpawner(carFactory, playerPositionTracker.getGridSize() - 1, 0.2f, 0.5f);
     }
 
     public void update(float delta) {
@@ -120,6 +125,9 @@ public class GrandPrix extends ScreenAdapter {
             Math.max(0f, Math.min(player.getY(), finishY)) - player.getY()
         );
 
+        //Spawn the next opponent when its interval is up (9 per race)
+        entitySpawner.update(delta, entities);
+
         //Entity Movement Update
         for (Entity opponent : entities) {
             float dy = (opponent.getSpeed() - player.getSpeed()) * delta;
@@ -146,9 +154,10 @@ public class GrandPrix extends ScreenAdapter {
         float laneX = roadX + roadWidth / 2f - 2f;
 
         //Render Cars
-        Color[] opponentColors = {Color.BLUE, Color.ORANGE, Color.YELLOW};
+        Color[] opponentColors = {Color.BLUE, Color.ORANGE, Color.YELLOW, Color.CYAN, Color.MAGENTA,
+            Color.PINK, Color.LIME, Color.PURPLE, Color.TEAL};
         for (int i = 0; i < entities.size(); i++) {
-            drawCar(entities.get(i), opponentColors[i]);
+            drawCar(entities.get(i), opponentColors[i % opponentColors.length]);
         }
         drawCar(player, Color.RED);
         shapes.end();

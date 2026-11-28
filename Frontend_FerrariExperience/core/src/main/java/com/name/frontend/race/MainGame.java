@@ -4,6 +4,7 @@ import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.Input;
 import com.badlogic.gdx.ScreenAdapter;
 import com.name.frontend.Main;
+import com.name.frontend.factory.CarFactory;
 import com.name.frontend.gui.LeaderboardShow;
 import com.name.frontend.object.Player;
 
@@ -17,8 +18,7 @@ public class MainGame extends ScreenAdapter {
 
     private int racesCompleted;
     private GrandPrix currentRace;
-    //TODO:Replace this to a factory
-    private Player player = new Player(screenWidth/2,screenHeight/2,40,64,10,null); //Batch soon replaced
+    private Player player = CarFactory.createPlayer(screenWidth, screenHeight);
 
     public MainGame(Main game) {
         this.game = game;
