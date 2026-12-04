@@ -8,6 +8,7 @@ import com.badlogic.gdx.graphics.Texture;
 import com.badlogic.gdx.graphics.g2d.BitmapFont;
 import com.badlogic.gdx.graphics.g2d.GlyphLayout;
 import com.badlogic.gdx.graphics.g2d.SpriteBatch;
+import com.badlogic.gdx.utils.ScreenUtils;
 import com.name.frontend.Main;
 import com.name.frontend.object.Player;
 import com.name.frontend.race.MainGame;
@@ -31,7 +32,7 @@ public class StartMenu extends ScreenAdapter {
     public void show() {
         batch = new SpriteBatch();
         font = new BitmapFont();
-        //TODO:LOGO
+        logo = new Texture(Gdx.files.internal("FerrariLogo.png"));
         font.setColor(Color.WHITE);
         font.getData().setScale(2.0f);
 
@@ -40,6 +41,8 @@ public class StartMenu extends ScreenAdapter {
 
     @Override
     public void render(float delta) {
+        ScreenUtils.clear(Color.FIREBRICK);
+
         if (Gdx.input.isKeyJustPressed(Input.Keys.SPACE)) {
             game.setScreen(new MainGame(game));
             dispose();
@@ -53,15 +56,14 @@ public class StartMenu extends ScreenAdapter {
         float screenWidth = Gdx.graphics.getWidth();
         float screenHeight = Gdx.graphics.getHeight();
 
-        //float logoX = (Gdx.graphics.getWidth() - logo.getWidth()) / 2f;
-        //float logoY = (Gdx.graphics.getHeight() - logo.getHeight()) / 2f;
-
         float textX = (screenWidth - layout.width) / 2f;
-        float textY = screenHeight/2f; //logoY - 24f;
+        float logoX = (screenWidth - logo.getWidth()) / 2f;
+        float logoY = screenHeight / 2f;
+        float textY = logoY - 30f;
 
         batch.begin();
+        batch.draw(logo, logoX, logoY);
         font.draw(batch, titleText, textX, textY);
-        //TODO:LOGO DRAW
         batch.end();
     }
 

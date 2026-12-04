@@ -18,10 +18,12 @@ public class MainGame extends ScreenAdapter {
 
     private int racesCompleted;
     private GrandPrix currentRace;
-    private Player player = CarFactory.createPlayer(screenWidth, screenHeight);
+    private Player player;
 
     public MainGame(Main game) {
         this.game = game;
+        player = CarFactory.createPlayer(screenWidth, screenHeight);
+        player.setSpeed(game.getPlayerSpeed());
     }
 
     @Override
@@ -73,6 +75,7 @@ public class MainGame extends ScreenAdapter {
         if(player.getCurrency()>=8&&player.getSpeed()<100f) {
             player.spendCurrency(8);
             player.setSpeed(player.getSpeed() + speedUpgradeStep);
+            game.setPlayerSpeed(player.getSpeed());
             // Option B: If Player has its own helper method, call that instead:
             // player.increaseSpeed(speedUpgradeStep);
             System.out.println("Upgrade successful!: " + player.getSpeed());

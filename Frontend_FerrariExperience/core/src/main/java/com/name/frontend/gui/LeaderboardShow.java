@@ -39,10 +39,10 @@ public class LeaderboardShow extends ScreenAdapter {
     }
 
     private void createLeaderboard() {
-        entries.add(new LeaderboardEntry("Luca Rossi", 110));
-        entries.add(new LeaderboardEntry("Maya Chen", 95));
-        entries.add(new LeaderboardEntry("Noah Silva", 80));
-        entries.add(new LeaderboardEntry("Sofia Martin", 65));
+        entries.add(new LeaderboardEntry("Lewis Hamilton - Ferrari", 65));
+        entries.add(new LeaderboardEntry("Max Verstappen - Red Bull Racing", 57));
+        entries.add(new LeaderboardEntry("Raiya Bintang Mahawira - Goyim Racing", 46));
+        entries.add(new LeaderboardEntry("Affan Nur Ihsan - Goyim Racing", 1));
         entries.add(new LeaderboardEntry(player.getName(), playerScore));
         entries.sort(Comparator.comparingInt((LeaderboardEntry entry) -> entry.score).reversed());
     }

@@ -5,12 +5,6 @@ import com.name.frontend.object.Entity;
 import java.util.List;
 import java.util.Random;
 
-/**
- * Creates the opponents one at a time, waiting a random interval between each,
- * until the grid is full. Uses {@link CarFactory} to build each car.
- *
- * GrandPrix calls {@link #update(float, List)} every frame; new cars are added to its list.
- */
 public class EntitySpawner {
     private final CarFactory factory;
     private final int totalEntities;
@@ -44,13 +38,14 @@ public class EntitySpawner {
     }
 
     /** Spawns at most one opponent per call and adds it to {@code entities}. */
-    public void update(float delta, List<Entity> entities) {
+
+    public void update(float delta, List<Entity> entities, float playerX) {
         if (allSpawned()) return;
         timer += delta;
         if (timer < nextInterval) return;
         timer = 0f;
         nextInterval = randomInterval();
-        entities.add(factory.createEntity(spawned, entities));
+        entities.add(factory.createEntity(spawned, entities, playerX));
         spawned++;
     }
 

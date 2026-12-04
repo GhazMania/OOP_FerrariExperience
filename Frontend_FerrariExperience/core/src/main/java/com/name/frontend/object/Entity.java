@@ -8,6 +8,7 @@ public class Entity extends Car {
     private float speed;
     private int score;
     private String name;
+    private boolean destroyed;
 
     public Entity(float x, float y, float width, float height, float speed, SpriteBatch batch){
         super(x,y,width,height,speed, batch);
@@ -32,6 +33,14 @@ public class Entity extends Car {
 
     public String getName() {
         return name;
+    }
+
+    public boolean isDestroyed() {
+        return destroyed;
+    }
+
+    public void destroy() {
+        destroyed = true;
     }
 
 }

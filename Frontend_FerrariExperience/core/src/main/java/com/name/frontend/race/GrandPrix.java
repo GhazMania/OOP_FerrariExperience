@@ -7,6 +7,7 @@ import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.graphics.g2d.BitmapFont;
 import com.badlogic.gdx.graphics.g2d.GlyphLayout;
 import com.badlogic.gdx.graphics.g2d.SpriteBatch;
+import com.badlogic.gdx.graphics.g2d.TextureRegion;
 import com.badlogic.gdx.graphics.glutils.ShapeRenderer;
 import com.badlogic.gdx.utils.ScreenUtils;
 import com.name.frontend.factory.CarFactory;
@@ -16,12 +17,18 @@ import com.name.frontend.object.Entity;
 import com.name.frontend.object.Player;
 import com.name.frontend.observer.PassDetector;
 import com.name.frontend.observer.PositionDisplay;
+import com.name.frontend.systems.CarAssetManager;
+import com.name.frontend.systems.CollisionReferee;
 import com.name.frontend.systems.PlayerPositionTracker;
 
 import java.util.ArrayList;
+import java.util.Iterator;
 import java.util.List;
+import java.util.Random;
 
 public class GrandPrix extends ScreenAdapter {
+    private static final float KERB_SEGMENT_HEIGHT = 40f;
+    private static final float KERB_PATTERN_HEIGHT = KERB_SEGMENT_HEIGHT * 2f;
 
     //Render Stuff
     private float screenWidth;
@@ -40,15 +47,23 @@ public class GrandPrix extends ScreenAdapter {
     private boolean resultCalculated;
     private Player player;
     private float elapsedTime;
-    private float RACE_DURATION = 5f;
+    private float RACE_DURATION = 15f;
     private PlayerPositionTracker playerPositionTracker = new PlayerPositionTracker();
     private PositionDisplay positionDisplay = new PositionDisplay(playerPositionTracker);
     private PassDetector passDetector = new PassDetector(playerPositionTracker);
     private EntitySpawner entitySpawner;
+    private final CarAssetManager carAssetManager = CarAssetManager.getInstance();
+    private final CollisionReferee collisionReferee = new CollisionReferee();
+    private boolean collisionDetected;
 
     //Speed Logics
     private float turnPhase=0;
     private float holdTimer=0;
+    private float speedPhase=0;
+    private float yStart=-1f;
+
+    //Noise Physics
+    private final Random random = new Random();
 
     public GrandPrix(int raceNumber, Player player) {
         this.raceNumber = raceNumber;
@@ -59,14 +74,15 @@ public class GrandPrix extends ScreenAdapter {
         shapes = new ShapeRenderer();
         textBatch = new SpriteBatch();
         font = new BitmapFont();
+        carAssetManager.init();
 
         this.player=player;
 
         //Reset to middle
         player.moveBy(screenWidth / 2f - player.getWidth() / 2f - player.getX(), screenHeight * 0.12f - player.getY());
         //Factory: opponents are spawned at random positions with a random interval (see update())
-        CarFactory carFactory = new CarFactory(roadX, roadWidth, screenHeight);
-        entitySpawner = new EntitySpawner(carFactory, playerPositionTracker.getGridSize() - 1, 0.2f, 0.5f);
+        CarFactory carFactory = new CarFactory(roadX, roadWidth, screenHeight+125f);
+        entitySpawner = new EntitySpawner(carFactory, playerPositionTracker.getGridSize() - 1, 1f, 2f);
     }
 
     public void update(float delta) {
@@ -79,19 +95,24 @@ public class GrandPrix extends ScreenAdapter {
         //The Controller
         float moveX = 0f;
         float moveY = 0f;
+
+        //Noise Control
+        float noise = random.nextFloat() * 0.8f - 0.4f;
+        float entityNoise = random.nextFloat() * 0.8f - 0.4f;
+
         //
         // Turning
         //
         if(Gdx.input.isKeyPressed(Input.Keys.A) ^ Gdx.input.isKeyPressed(Input.Keys.D)) {
             if (Gdx.input.isKeyPressed(Input.Keys.LEFT) || Gdx.input.isKeyPressed(Input.Keys.A) && !Gdx.input.isKeyPressed(Input.Keys.D)) {
                 holdTimer += 1;
-                turnPhase += Math.pow(1.0001f, holdTimer);
+                turnPhase += Math.pow(1.005f, holdTimer);
                 moveX -= 1f;
             }
 
             if (Gdx.input.isKeyPressed(Input.Keys.RIGHT) || Gdx.input.isKeyPressed(Input.Keys.D) && !Gdx.input.isKeyPressed(Input.Keys.A)) {
                 holdTimer += 1;
-                turnPhase += Math.pow(1.0001f, holdTimer);
+                turnPhase += Math.pow(1.005f, holdTimer);
                 moveX += 1f;
             }
         } else {
@@ -100,11 +121,20 @@ public class GrandPrix extends ScreenAdapter {
         }
 
         //Redundant
-        //if (Gdx.input.isKeyPressed(Input.Keys.UP) || Gdx.input.isKeyPressed(Input.Keys.W)) {
+        if (Gdx.input.isKeyPressed(Input.Keys.UP) || Gdx.input.isKeyPressed(Input.Keys.W)) {
             //moveY += 5f;
-        //}
+            holdTimer += 0.1f;
+            speedPhase += Math.pow(1.0001f, holdTimer);
+            if (speedPhase<1)
+                speedPhase=1;
+            yStart += speedPhase;
+            if(yStart>0.1f)
+                yStart=0.1f;
+        } else {
+            holdTimer = 0;
+        }
         //if (Gdx.input.isKeyPressed(Input.Keys.DOWN) || Gdx.input.isKeyPressed(Input.Keys.S)) {
-            //moveY -= 5f;
+        //moveY -= 5f;
         //}
 
 
@@ -115,7 +145,10 @@ public class GrandPrix extends ScreenAdapter {
         }
 
         //Player Movement Update
-        player.moveBy(moveX * delta * turnPhase, moveY *  delta);
+        if (yStart < screenHeight * 0.12f - player.getY())
+            player.moveBy(moveX * delta * turnPhase+noise, moveY *  delta + yStart);
+        else
+            player.moveBy(moveX * delta * turnPhase+noise, moveY *  delta + 0.01f);
 
         float minX = roadX + 8f;
         float maxX = roadX + roadWidth - player.getWidth() - 8f;
@@ -126,16 +159,29 @@ public class GrandPrix extends ScreenAdapter {
         );
 
         //Spawn the next opponent when its interval is up (9 per race)
-        entitySpawner.update(delta, entities);
+        entitySpawner.update(delta, entities, player.getX());
 
         //Entity Movement Update
+        collisionDetected = false;
         for (Entity opponent : entities) {
             float dy = (opponent.getSpeed() - player.getSpeed()) * delta;
-            opponent.moveBy(0f, dy);
+            if(!opponent.isDestroyed()) {
+                opponent.moveBy(entityNoise, dy * 10);
+            } else{
+                opponent.moveBy(0f,-4f);
+            }
+            collisionDetected |= collisionReferee.areColliding(player, opponent);
             passDetector.check(opponent, player.getY(), opponent.getY());
         }
+        collisionReferee.destroyCollidingEntities(entities);
 
-        roadMarkOffset = (roadMarkOffset + 220f * delta) % 80f;
+        if (collisionDetected) {
+            return;
+        }
+
+        float accelerationProgress = Math.max(0f, Math.min(1f, (yStart + 2f) / 5.1f));
+        float kerbScrollSpeed = 600f + accelerationProgress * 1800f;
+        roadMarkOffset = (roadMarkOffset + kerbScrollSpeed * delta) % KERB_PATTERN_HEIGHT;
         finished = player.getY() >= finishY;
     }
 
@@ -147,31 +193,45 @@ public class GrandPrix extends ScreenAdapter {
 
         shapes.setColor(Color.DARK_GRAY);
         shapes.rect(roadX, 0f, roadWidth, screenHeight);
-        shapes.setColor(Color.WHITE);
-        shapes.rect(roadX + 5f, 0f, 4f, screenHeight);
-        shapes.rect(roadX + roadWidth - 9f, 0f, 4f, screenHeight);
+
+        //Kerb Drawing
+        for (int i = -1; i < (int) (screenHeight / KERB_SEGMENT_HEIGHT) + 2; i++) {
+            float kerbY = i * KERB_SEGMENT_HEIGHT - roadMarkOffset;
+            shapes.setColor((i & 1) == 0 ? Color.RED : Color.WHITE);
+            shapes.rect(roadX + 5f, kerbY, 12f, KERB_SEGMENT_HEIGHT);
+            shapes.rect(roadX + roadWidth - 17f, kerbY, 12f, KERB_SEGMENT_HEIGHT);
+        }
 
         float laneX = roadX + roadWidth / 2f - 2f;
 
-        //Render Cars
-        Color[] opponentColors = {Color.BLUE, Color.ORANGE, Color.YELLOW, Color.CYAN, Color.MAGENTA,
-            Color.PINK, Color.LIME, Color.PURPLE, Color.TEAL};
-        for (int i = 0; i < entities.size(); i++) {
-            drawCar(entities.get(i), opponentColors[i % opponentColors.length]);
-        }
-        drawCar(player, Color.RED);
         shapes.end();
 
         textBatch.begin();
+        for (int i = 0; i < entities.size(); i++) {
+            drawCar(entities.get(i), carAssetManager.getOpponentSprite(i));
+        }
+        drawCar(player, carAssetManager.getPlayerSprite());
         positionDisplay.draw(textBatch, roadX + 20f, screenHeight - 20f);
+        if (collisionDetected) {
+            font.setColor(Color.RED);
+            font.draw(textBatch, "COLLISION!", roadX + 20f, screenHeight - 55f);
+            font.setColor(Color.WHITE);
+        }
         textBatch.end();
 
         //===========
         // Grand Prix finished screen
         //===========
-        if (finished) {
-            resultCalculator(playerPositionTracker.getPosition()); //Checking Result
-            String message = "Grand Prix " + raceNumber + " complete!\nPress SPACE to continue\nCoins: "+player.getCurrency();
+        if (finished || collisionDetected) {
+            String result;
+            if (collisionDetected) {
+                result = "Crashed!";
+            } else {
+                resultCalculator(playerPositionTracker.getPosition());
+                result = "complete!";
+            }
+            String message = "Grand Prix " + raceNumber + " " + result
+                + "\nPress SPACE to continue\nCoins: " + player.getCurrency();
             GlyphLayout layout = new GlyphLayout(font, message);
             textBatch.begin();
             font.setColor(Color.WHITE);
@@ -183,19 +243,16 @@ public class GrandPrix extends ScreenAdapter {
         Gdx.graphics.setTitle("Ferrari Experience - Grand Prix " + raceNumber + " of 5");
     }
 
-    private void drawCar(Car car, Color color) {
+    private void drawCar(Car car, TextureRegion sprite) {
         float x = car.getX();
         float y = car.getY();
         float width = car.getWidth();
         float height = car.getHeight();
-        shapes.setColor(color);
-        shapes.rect(x, y, width, height);
-        shapes.setColor(Color.LIGHT_GRAY);
-        shapes.rect(x + width * 0.2f, y + height * 0.3f, width * 0.6f, height * 0.4f);
+        textBatch.draw(sprite, x, y, width, height);
     }
 
     public boolean isFinished() {
-        return finished;
+        return finished || collisionDetected;
     }
 
     public void resultCalculator(int position){

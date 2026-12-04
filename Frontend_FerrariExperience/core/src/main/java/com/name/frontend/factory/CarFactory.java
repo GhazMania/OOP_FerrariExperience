@@ -14,20 +14,21 @@ import java.util.Random;
  * and a randomized speed.
  */
 public class CarFactory {
-    public static final float CAR_WIDTH = 40f;
-    public static final float CAR_HEIGHT = 64f;
+    public static final float CAR_WIDTH = 60f;
+    public static final float CAR_HEIGHT = 96f;
 
     /** The player starts as the slowest car on the grid. Upgrades raise this. */
-    public static final float PLAYER_START_SPEED = 10f;
+    public static final float PLAYER_START_SPEED = 60f;
 
     /** Opponent speed range. Tune these to balance how fast the player climbs the grid. */
-    public static final float MIN_ENTITY_SPEED = 20f;
+    public static final float MIN_ENTITY_SPEED = 50f;
     public static final float MAX_ENTITY_SPEED = 95f;
 
     // Opponents appear between these fractions of the screen height (above the player).
     private static final float SPAWN_Y_MIN_FRACTION = 0.40f;
     private static final float ROAD_EDGE_MARGIN = 8f;   // same margin GrandPrix uses to clamp the player
-    private static final float SPACING = 10f;           // minimum gap between two spawned cars
+    private static final float SPAWN_X_RADIUS = 100f;
+    private static final float SPACING = 150f;           // minimum gap between two spawned cars
     private static final int MAX_PLACEMENT_ATTEMPTS = 200;
 
     private final float roadX;
@@ -61,10 +62,16 @@ public class CarFactory {
      * @param existing cars already spawned, used to avoid overlapping
      */
     public Entity createEntity(int index, List<? extends Car> existing) {
-        float minX = roadX + ROAD_EDGE_MARGIN;
-        float maxX = roadX + roadWidth - CAR_WIDTH - ROAD_EDGE_MARGIN;
-        float minY = screenHeight * SPAWN_Y_MIN_FRACTION;
-        float maxY = screenHeight - CAR_HEIGHT;
+        return createEntity(index, existing, roadX + roadWidth / 2f - CAR_WIDTH / 2f);
+    }
+
+    public Entity createEntity(int index, List<? extends Car> existing, float playerX) {
+        float roadMinX = roadX + ROAD_EDGE_MARGIN;
+        float roadMaxX = roadX + roadWidth - CAR_WIDTH - ROAD_EDGE_MARGIN;
+        float minX = Math.max(roadMinX, playerX - SPAWN_X_RADIUS);
+        float maxX = Math.min(roadMaxX, playerX + SPAWN_X_RADIUS);
+        float minY = screenHeight;
+        float maxY = screenHeight - 150f;
 
         float x = 0f;
         float y = 0f;

@@ -12,7 +12,6 @@ public class Car {
     protected float speed;
     protected TextureRegion sprite;
     protected boolean active = true;
-    private Rectangle carHitbox = new Rectangle();
 
     public Car(float x, float y, float width, float height, float speed, SpriteBatch batch){
         this.x=x;
@@ -24,6 +23,11 @@ public class Car {
     public Rectangle getCoreHitbox() {
         // TODO: return a new Rectangle matching this object's x, y, width, height
         return new Rectangle(x,y,width,height);
+    }
+
+    public Rectangle getCollisionHitbox() {
+        // TODO: return a new Rectangle matching this object's x, y, width, height
+        return new Rectangle(x,y,width-15,height-20);
     }
 
     public float getX() {
