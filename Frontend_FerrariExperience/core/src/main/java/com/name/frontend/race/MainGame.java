@@ -2,6 +2,7 @@ package com.name.frontend.race;
 
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.Input;
+import com.badlogic.gdx.audio.Sound;
 import com.badlogic.gdx.ScreenAdapter;
 import com.name.frontend.Main;
 import com.name.frontend.factory.CarFactory;
@@ -16,6 +17,10 @@ public class MainGame extends ScreenAdapter {
     private int totalRaces = 5;
     private float speedUpgradeStep = 10f;
 
+     private Sound engine;
+    private long engineId = -1;
+    private float revs;
+    
     private int racesCompleted;
     private GrandPrix currentRace;
     private Player player;
@@ -39,6 +44,11 @@ public class MainGame extends ScreenAdapter {
 
         if (!currentRace.isFinished()) {
             currentRace.update(delta);
+        }
+        if (currentRace.isFinished()) {
+            stopEngine();
+        } else {
+            updateEngine(delta);
         }
         currentRace.render(delta);
 
@@ -65,6 +75,55 @@ public class MainGame extends ScreenAdapter {
 
         currentRace = new GrandPrix(racesCompleted + 1, player);
         currentRace.show();
+        if (engine == null && Gdx.audio != null) {
+            engine = Gdx.audio.newSound(Gdx.files.internal("audio/f1-engine.wav"));
+        }
+        revs = 0f;
+        startEngine();
+    }
+
+    private void startEngine() {
+        if (engine != null && engineId == -1) {
+            engineId = engine.loop(0.28f + 0.17f * revs, 0.65f + 1.25f * revs, 0f);
+        }
+    }
+
+    private void updateEngine(float delta) {
+        if (engineId == -1) return;
+        boolean throttle = Gdx.input.isKeyPressed(Input.Keys.W) || Gdx.input.isKeyPressed(Input.Keys.UP);
+        revs = throttle ? Math.min(1f, revs + delta * 0.8f) : Math.max(0f, revs - delta * 1.1f);
+        engine.setPitch(engineId, 0.65f + 1.25f * revs);
+        engine.setVolume(engineId, 0.28f + 0.17f * revs);
+    }
+
+    private void stopEngine() {
+        if (engineId != -1) {
+            engine.stop(engineId);
+            engineId = -1;
+        }
+    }
+
+    @Override
+    public void pause() {
+        stopEngine();
+    }
+
+    @Override
+    public void resume() {
+        if (currentRace != null && !currentRace.isFinished()) startEngine();
+    }
+
+    @Override
+    public void hide() {
+        releaseEngine();
+    }
+
+    private void releaseEngine() {
+        stopEngine();
+        if (engine != null) {
+            engine.dispose();
+            engine = null;
+        }
     }
 
     private void upgradePlayerSpeed() {
