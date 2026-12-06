@@ -3,6 +3,7 @@ package com.name.frontend.race;
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.Input;
 import com.badlogic.gdx.ScreenAdapter;
+import com.badlogic.gdx.audio.Sound;
 import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.graphics.g2d.BitmapFont;
 import com.badlogic.gdx.graphics.g2d.GlyphLayout;
@@ -20,6 +21,7 @@ import com.name.frontend.observer.PositionDisplay;
 import com.name.frontend.systems.CarAssetManager;
 import com.name.frontend.systems.CollisionReferee;
 import com.name.frontend.systems.PlayerPositionTracker;
+import com.name.frontend.systems.SoundManager;
 
 import java.util.ArrayList;
 import java.util.Iterator;
@@ -55,6 +57,7 @@ public class GrandPrix extends ScreenAdapter {
     private final CarAssetManager carAssetManager = CarAssetManager.getInstance();
     private final CollisionReferee collisionReferee = new CollisionReferee();
     private boolean collisionDetected;
+    private SoundManager soundManager = new SoundManager();
 
     //Speed Logics
     private float turnPhase=0;
@@ -83,9 +86,15 @@ public class GrandPrix extends ScreenAdapter {
         //Factory: opponents are spawned at random positions with a random interval (see update())
         CarFactory carFactory = new CarFactory(roadX, roadWidth, screenHeight+125f);
         entitySpawner = new EntitySpawner(carFactory, playerPositionTracker.getGridSize() - 1, 1f, 2f);
+        soundManager.init();
     }
 
     public void update(float delta) {
+        if(!isFinished()){
+            soundManager.playMusic("ambiance");
+        } else {
+            soundManager.stopMusic("ambiance");
+        }
         elapsedTime += delta;
         if (elapsedTime >= RACE_DURATION) {
             finished = true;

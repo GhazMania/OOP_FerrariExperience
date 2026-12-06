@@ -8,6 +8,7 @@ import com.name.frontend.Main;
 import com.name.frontend.factory.CarFactory;
 import com.name.frontend.gui.LeaderboardShow;
 import com.name.frontend.object.Player;
+import com.name.frontend.systems.SoundManager;
 
 public class MainGame extends ScreenAdapter {
 
@@ -17,10 +18,10 @@ public class MainGame extends ScreenAdapter {
     private int totalRaces = 5;
     private float speedUpgradeStep = 10f;
 
-     private Sound engine;
+    private Sound engine;
     private long engineId = -1;
     private float revs;
-    
+
     private int racesCompleted;
     private GrandPrix currentRace;
     private Player player;
@@ -76,7 +77,7 @@ public class MainGame extends ScreenAdapter {
         currentRace = new GrandPrix(racesCompleted + 1, player);
         currentRace.show();
         if (engine == null && Gdx.audio != null) {
-            engine = Gdx.audio.newSound(Gdx.files.internal("audio/f1-engine.wav"));
+            engine = Gdx.audio.newSound(Gdx.files.internal("f1-engine.wav"));
         }
         revs = 0f;
         startEngine();
@@ -84,7 +85,7 @@ public class MainGame extends ScreenAdapter {
 
     private void startEngine() {
         if (engine != null && engineId == -1) {
-            engineId = engine.loop(0.28f + 0.17f * revs, 0.65f + 1.25f * revs, 0f);
+            engineId = engine.loop(0.1f + 0.17f * revs, 0.65f + 1.25f * revs, 0f);
         }
     }
 
@@ -93,7 +94,7 @@ public class MainGame extends ScreenAdapter {
         boolean throttle = Gdx.input.isKeyPressed(Input.Keys.W) || Gdx.input.isKeyPressed(Input.Keys.UP);
         revs = throttle ? Math.min(1f, revs + delta * 0.8f) : Math.max(0f, revs - delta * 1.1f);
         engine.setPitch(engineId, 0.65f + 1.25f * revs);
-        engine.setVolume(engineId, 0.28f + 0.17f * revs);
+        engine.setVolume(engineId, 0.1f + 0.17f * revs);
     }
 
     private void stopEngine() {

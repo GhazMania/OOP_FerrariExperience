@@ -12,7 +12,7 @@ public class SoundManager {
     private Map<String, Music> musicMap;
     private Map<String, Sound> soundMap;
 
-    private SoundManager(){
+    public SoundManager(){
         musicMap = new HashMap<>();
         soundMap = new HashMap<>();
     }
@@ -79,6 +79,13 @@ public class SoundManager {
         }
     }
 
+    public void stopMusic(String key) {
+        Music music = musicMap.get(key);
+        if (music != null) {
+            music.stop();
+        }
+    }
+
     public void dispose() {
         for (Sound sound : soundMap.values()) {
             sound.dispose();
@@ -91,9 +98,6 @@ public class SoundManager {
     }
 
     public void init(){
-        loadSound("shoot1","shoot1.mp3");
-        loadSound("itemclaim1","itemclaim1.mp3");
-        loadSound("enemy_death","enemy_death.mp3");
-        loadMusic("badapple","badapple.mp3");
+        loadMusic("ambiance","ambiance.mp3");
     }
 }
